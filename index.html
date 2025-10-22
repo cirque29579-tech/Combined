@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dual MBTI + OCEAN Survey (40 items)</title>
+  <style>
+    :root{
+      --bg:#f7f8fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280; --accent:#1e3a8a; --accent-2:#22c55e; --warn:#f59e0b; --bad:#ef4444; --border:#e5e7eb; --soft:#f2f5fc;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:var(--bg);color:var(--ink);} 
+    .container{max-width:960px;margin:0 auto;padding:20px;}
+    .card{background:var(--card);border:1.5px solid #1e3a8a1a;border-radius:20px;box-shadow:0 10px 30px rgba(2,6,23,.06);}  
+    .header{display:flex;flex-direction:column;gap:8px;padding:22px 24px;border-bottom:1px solid var(--border);background:var(--soft);} 
+    h1{margin:0;font-size:clamp(22px,4vw,28px);} 
+    .muted{color:var(--muted);} 
+    .body{padding:18px 20px;}
+    .grid{display:grid;gap:14px;}
+
+    .question{padding:16px;border-radius:18px;border:1px solid #e5e7eb;background:#f5f6f8;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);}  
+    .qtext{font-size:16px;line-height:1.5;margin-bottom:12px;}
+    .scale{display:flex;gap:8px;flex-wrap:wrap}
+
+    .btn{appearance:none;border:1px solid var(--border);background:#fff;color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer;font-size:14px;transition:.15s ease;border-color:#e6e9f3}
+    .btn[data-selected="true"]{outline:2px solid #3b82f6;background:#eef5ff} 
+    .btn:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(2,6,23,.08)}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 20px;border-top:1px solid var(--border);background:#fff;border-radius:0 0 20px 20px} 
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:13px}
+    .primary{background:#3b82f6;border-color:transparent;color:#fff;font-weight:600}
+    .secondary{background:#eef2ff}
+    .progress{height:10px;background:#eef2ff;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa);width:0%}
+
+    /* Results */
+    .results{display:none}
+    .type-badge{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:#fff;font-weight:700}
+    .kvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .kv{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--border);background:#fff;padding:10px;border-radius:10px}
+
+    .bars{display:grid;gap:12px;margin-top:14px}
+    .barrow{display:grid;grid-template-columns:120px 1fr 56px;gap:12px;align-items:center}
+    .barwrap{height:14px;background:#eef2ff;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+    .fill{height:100%;width:0%}
+
+    .chip{display:inline-block;padding:8px 12px;border:1px solid var(--border);border-radius:999px;margin:4px;background:#fff;font-size:12px}
+
+    .section-title{font-size:18px;margin:16px 0 8px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    .list{display:grid;gap:8px}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;background:#eef2ff;margin-left:6px}
+
+    .print-note{font-size:12px;color:var(--muted);margin-top:6px}
+
+    @media (max-width:720px){.kvs{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
+
+    /* Print styling */
+    @media print{
+      @page{size:A4;margin:14mm}
+      body{background:white;color:black}
+      .card{border:none;box-shadow:none}
+      .toolbar, .intro, .survey{display:none}
+      .results{display:block}
+      .results .header{background:transparent;border:none}
+      .page-break{break-before:page}
+      .mbti-code{border-color:#1e3a8a}
+      .mbti-cell.strong{background:#e8f7e9}
+    }
+
+    /* MBTI panel (image-like) */
+    .mbti-wrap{padding:16px 20px}
+    .mbti-title{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:12px}
+    .mbti-code{font-size:40px;font-weight:800;letter-spacing:2px;color:#1e293b;background:#fff;border:2px solid #1e3a8a; padding:12px 24px;border-radius:14px;box-shadow:0 8px 18px rgba(30,58,138,.15);}
+    .mbti-nick{font-size:22px;color:#1f2937;font-weight:600;text-align:center} 
+    .mbti-tagline{color:#334155;font-size:16px;margin-top:2px;text-align:center} 
+    .mbti-matrix{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+    .mbti-cell{border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;overflow:hidden;padding:12px;text-align:center} 
+    .mbti-cell.strong{background:#e8f7e9;border-color:#86efac}
+    .section-box{border:1px solid #cbd5e1;border-radius:16px;background:#fff;margin-top:14px;box-shadow:0 6px 16px rgba(2,6,23,.05);padding:16px 18px} 
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card intro">
+      <div class="header">
+        <h1>Personality Snapshot — Dual MBTI‑style & OCEAN (<span id="countLabel"></span> items)</h1>
+        <div class="muted">Unofficial self‑report screener. ~5–7 minutes. Rate each statement from 1 (Strongly Disagree) to 5 (Strongly Agree).</div>
+      </div>
+      <div class="body">
+        <div class="grid" id="meta">
+          <div class="kv"><span>Progress</span><span class="muted" id="pcnt">0/40</span></div>
+          <div class="progress"><div class="bar" id="pbar"></div></div>
+          <div class="pill">Tip: answer honestly for typical you, not ideal you.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card survey" id="survey"></div>
+
+    <div class="card results" id="results">
+      <div class="header">
+        <h1>Results — Your Snapshot</h1>
+        <div class="muted">This is a quick, unofficial indicator. For decisions, use professional assessments.</div>
+      </div>
+      <div class="body" id="resultsBody"></div>
+      <div class="toolbar">
+        <div class="print-note">Use <b>Save as PDF</b> (desktop), or on iPhone/iPad: <b>Share → Print → Pinch Out → Share</b> to save as PDF. <div class="muted">Data stays in this browser tab only.</div></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn secondary" id="backToTop">Back to Top</button>
+          <button class="btn" id="retakeBtn">Retake</button>
+          <button type="button" class="btn primary" id="printBtn" title="Print or Save as PDF">Save as PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===== Items (40) =====
+const ITEMS = [
+ // Openness (7)
+ {t:"I enjoy exploring unconventional ideas and possibilities.", label:"O", mbti:"N"},
+ {t:"I quickly spot patterns and underlying themes.", label:"O", mbti:"N"},
+ {t:"I prefer variety and novelty over routine.", label:"O", mbti:"N"},
+ {t:"Abstract conversations are stimulating to me.", label:"O", mbti:"N"},
+ {t:"I like imagining future scenarios in detail.", label:"O", mbti:"N"},
+ {t:"I question traditions and try new approaches.", label:"O", mbti:"N"},
+ {t:"I’m curious about how things could be, not just how they are.", label:"O", mbti:"N"},
+ // Conscientiousness (7)
+ {t:"I make lists and follow through on them.", label:"C", mbti:"J"},
+ {t:"I plan my work and work my plan.", label:"C", mbti:"J"},
+ {t:"I keep things organized and on schedule.", label:"C", mbti:"J"},
+ {t:"I double‑check details to avoid mistakes.", label:"C", mbti:"J"},
+ {t:"I set clear goals and track progress.", label:"C", mbti:"J"},
+ {t:"I feel uneasy when tasks are left open‑ended.", label:"C", mbti:"J"},
+ {t:"I prefer structure over spontaneity.", label:"C", mbti:"J"},
+ // Extraversion (7)
+ {t:"I gain energy from being around people.", label:"E", mbti:"E"},
+ {t:"I speak up readily in groups.", label:"E", mbti:"E"},
+ {t:"I seek out social gatherings.", label:"E", mbti:"E"},
+ {t:"I think out loud when solving problems.", label:"E", mbti:"E"},
+ {t:"I prefer bustling environments over quiet ones.", label:"E", mbti:"E"},
+ {t:"I make new friends easily.", label:"E", mbti:"E"},
+ {t:"I tend to feel restless when alone for long.", label:"E", mbti:"E"},
+ // Agreeableness (7)
+ {t:"I avoid hurting others’ feelings when I can.", label:"A", mbti:"F"},
+ {t:"I value harmony over winning an argument.", label:"A", mbti:"F"},
+ {t:"People describe me as considerate.", label:"A", mbti:"F"},
+ {t:"I’m quick to empathize with someone’s situation.", label:"A", mbti:"F"},
+ {t:"I prefer cooperation to competition.", label:"A", mbti:"F"},
+ {t:"I take others’ values into account when deciding.", label:"A", mbti:"F"},
+ {t:"I’d rather keep the peace than be technically right.", label:"A", mbti:"F"},
+ // Neuroticism (8; reverse‑keyed items raise Stability)
+ {t:"I often worry about things beyond my control.", label:"N", mbti:"F"},
+ {t:"I get stressed easily.", label:"N", mbti:"F"},
+ {t:"I’m sensitive to criticism.", label:"N", mbti:"F"},
+ {t:"I frequently feel tense or on edge.", label:"N", mbti:"F"},
+ {t:"I bounce back quickly after setbacks.", label:"N", mbti:"T", reverse:true},
+ {t:"Under pressure, I stay calm and focused.", label:"N", mbti:"T", reverse:true},
+ {t:"I can detach from emotions to solve the problem.", label:"N", mbti:"T"},
+ {t:"I keep perspective when plans change suddenly.", label:"N", mbti:"T", reverse:true},
+ // 4 targeted tie‑breakers (I, S, P, T)
+ {t:"Quiet reflection beats lively chatter for recharging.", label:"E", mbti:"I"},
+ {t:"I prefer concrete facts over theories.", label:"O", mbti:"S"},
+ {t:"Spontaneous detours make life more fun.", label:"C", mbti:"P"},
+ {t:"I prioritize objective logic over personal values when deciding.", label:"A", mbti:"T"},
+];
+
+// ===== Careers dataset =====
+const CAREERS = [
+  {title:'Software Engineer', salary:'$85k–$170k', tags:['Analytical','Systematic'], w:{O:0.4,C:0.6,E:-0.2,A:-0.1,N:-0.4}},
+  {title:'Data Scientist', salary:'$95k–$185k', tags:['Curiosity','Quant'], w:{O:0.6,C:0.6,E:-0.3,A:-0.1,N:-0.4}},
+  {title:'Machine Learning Engineer', salary:'$110k–$200k', tags:['Experimental','Rigorous'], w:{O:0.7,C:0.6,E:-0.2,A:-0.1,N:-0.4}},
+  {title:'Product Manager', salary:'$110k–$190k', tags:['Vision + Structure'], w:{O:0.5,C:0.6,E:0.2,A:0.2,N:-0.2}},
+  {title:'UX/UI Designer', salary:'$75k–$145k', tags:['Creative','Empathic'], w:{O:0.7,C:0.4,E:0.1,A:0.3,N:-0.2}},
+  {title:'DevOps/SRE', salary:'$110k–$190k', tags:['Reliability','Systems'], w:{O:0.4,C:0.7,E:-0.2,A:0.0,N:-0.5}},
+  {title:'Cybersecurity Analyst', salary:'$90k–$160k', tags:['Vigilant','Methodical'], w:{O:0.4,C:0.7,E:-0.3,A:-0.1,N:-0.4}},
+  {title:'Technical Writer', salary:'$65k–$120k', tags:['Clarity','Independence'], w:{O:0.5,C:0.5,E:-0.2,A:0.2,N:-0.3}},
+  {title:'Systems Architect', salary:'$125k–$210k', tags:['Big‑picture','Structured'], w:{O:0.6,C:0.6,E:0.0,A:0.0,N:-0.3}},
+
+  {title:'Financial Analyst', salary:'$70k–$130k', tags:['Diligent','Analytical'], w:{O:0.3,C:0.7,E:0.0,A:0.0,N:-0.4}},
+  {title:'Accountant / CPA', salary:'$65k–$120k', tags:['Ordered','Detail'], w:{O:0.2,C:0.8,E:-0.2,A:0.1,N:-0.5}},
+  {title:'Management Consultant', salary:'$110k–$200k', tags:['Structured','Client‑facing'], w:{O:0.4,C:0.6,E:0.2,A:0.1,N:-0.3}},
+  {title:'Operations Manager', salary:'$80k–$150k', tags:['Process','Dependable'], w:{O:0.2,C:0.7,E:0.1,A:0.1,N:-0.3}},
+  {title:'Project Manager', salary:'$85k–$150k', tags:['Planning','Follow‑through'], w:{O:0.3,C:0.8,E:0.1,A:0.1,N:-0.3}},
+  {title:'Business Analyst', salary:'$80k–$140k', tags:['Logic','Documentation'], w:{O:0.3,C:0.6,E:-0.1,A:0.1,N:-0.4}},
+  {title:'Product Marketing Manager', salary:'$95k–$170k', tags:['Narrative','Cross‑functional'], w:{O:0.5,C:0.5,E:0.2,A:0.2,N:-0.2}},
+  {title:'Entrepreneur / Founder', salary:'Varies widely', tags:['Initiative','Resilience'], w:{O:0.7,C:0.5,E:0.2,A:-0.1,N:-0.2}},
+
+  {title:'Research Scientist', salary:'$90k–$170k', tags:['Curious','Focused'], w:{O:0.8,C:0.6,E:-0.3,A:0.0,N:-0.3}},
+  {title:'Mechanical Engineer', salary:'$80k–$145k', tags:['Practical','Analytical'], w:{O:0.3,C:0.7,E:-0.1,A:0.0,N:-0.4}},
+  {title:'Electrical Engineer', salary:'$85k–$150k', tags:['Precision','Systems'], w:{O:0.3,C:0.7,E:-0.1,A:0.0,N:-0.4}},
+  {title:'Civil Engineer', salary:'$75k–$135k', tags:['Reliable','Regulated'], w:{O:0.2,C:0.8,E:-0.1,A:0.1,N:-0.4}},
+  {title:'Chemical Engineer', salary:'$95k–$165k', tags:['Process','Quant'], w:{O:0.4,C:0.7,E:-0.1,A:0.0,N:-0.4}},
+  {title:'Biotech Researcher', salary:'$85k–$160k', tags:['Innovative','Lab‑oriented'], w:{O:0.7,C:0.6,E:-0.2,A:0.1,N:-0.3}},
+
+  {title:'Graphic Designer', salary:'$55k–$105k', tags:['Aesthetic','Conceptual'], w:{O:0.8,C:0.4,E:0.0,A:0.2,N:-0.2}},
+  {title:'Copywriter', salary:'$55k–$110k', tags:['Words','Ideas'], w:{O:0.6,C:0.4,E:0.0,A:0.1,N:-0.2}},
+  {title:'Content Strategist', salary:'$70k–$130k', tags:['Planning','Editorial'], w:{O:0.5,C:0.6,E:0.0,A:0.2,N:-0.2}},
+  {title:'Video Editor', salary:'$55k–$110k', tags:['Craft','Patience'], w:{O:0.5,C:0.5,E:-0.2,A:0.1,N:-0.3}},
+  {title:'Game Designer', salary:'$65k–$140k', tags:['Systems','Creativity'], w:{O:0.8,C:0.5,E:0.0,A:0.0,N:-0.2}},
+  {title:'Industrial Designer', salary:'$70k–$135k', tags:['Form + Function'], w:{O:0.7,C:0.5,E:0.0,A:0.1,N:-0.3}},
+
+  {title:'Teacher / Professor', salary:'$55k–$120k+ (varies by level)', tags:['Explainer','Empathy'], w:{O:0.5,C:0.6,E:0.1,A:0.3,N:-0.2}},
+  {title:'Therapist / Counselor', salary:'$60k–$120k', tags:['Empathy','Listening'], w:{O:0.4,C:0.5,E:0.0,A:0.8,N:-0.1}},
+  {title:'Social Worker', salary:'$50k–$95k', tags:['Community','Support'], w:{O:0.3,C:0.5,E:0.1,A:0.8,N:-0.1}},
+  {title:'HR Specialist', salary:'$60k–$110k', tags:['People','Process'], w:{O:0.3,C:0.6,E:0.1,A:0.5,N:-0.2}},
+  {title:'Nurse', salary:'$70k–$120k', tags:['Calm','Detail'], w:{O:0.2,C:0.7,E:0.1,A:0.7,N:-0.2}},
+  {title:'Physician Assistant', salary:'$95k–$150k', tags:['Clinical','Reliable'], w:{O:0.3,C:0.7,E:0.1,A:0.5,N:-0.3}},
+  {title:'Customer Success Manager', salary:'$65k–$130k + bonus', tags:['Relational','Organized'], w:{O:0.3,C:0.6,E:0.3,A:0.5,N:-0.2}},
+  {title:'Sales Executive (B2B)', salary:'$60k–$120k base + commission', tags:['Persuasive','Goal‑oriented'], w:{O:0.3,C:0.5,E:0.5,A:-0.1,N:-0.1}},
+
+  {title:'Attorney', salary:'$95k–$200k', tags:['Argument','Analysis'], w:{O:0.4,C:0.6,E:0.0,A:-0.2,N:-0.2}},
+  {title:'Policy Analyst', salary:'$70k–$140k', tags:['Research','Impact'], w:{O:0.4,C:0.6,E:-0.1,A:0.1,N:-0.3}},
+  {title:'Urban Planner', salary:'$70k–$125k', tags:['Systems','Civic'], w:{O:0.5,C:0.6,E:0.0,A:0.2,N:-0.2}},
+  {title:'Intelligence Analyst', salary:'$75k–$135k', tags:['Pattern‑spotting','Calm'], w:{O:0.4,C:0.7,E:-0.3,A:-0.1,N:-0.5}},
+
+  {title:'Architect', salary:'$80k–$150k', tags:['Creative','Technical'], w:{O:0.7,C:0.6,E:0.0,A:0.1,N:-0.3}},
+  {title:'Operations Research Analyst', salary:'$85k–$150k', tags:['Optimization','Math'], w:{O:0.4,C:0.7,E:-0.2,A:0.0,N:-0.4}},
+  {title:'Chef', salary:'$45k–$95k', tags:['Craft','Pace'], w:{O:0.4,C:0.6,E:0.1,A:0.1,N:-0.1}},
+  {title:'Pilot', salary:'$120k–$250k', tags:['Procedures','Focus'], w:{O:0.2,C:0.8,E:0.0,A:0.0,N:-0.5}},
+  {title:'Emergency Manager', salary:'$70k–$140k', tags:['Calm','Decisive'], w:{O:0.3,C:0.6,E:0.1,A:0.1,N:-0.6}}
+];
+
+function norm(v){return Math.max(0, Math.min(1, v/100));}
+function scoreCareer(c, prof){
+  const w = c.w; let s = 0;
+  s += (w.O||0)*norm(prof.O);
+  s += (w.C||0)*norm(prof.C);
+  s += (w.E||0)*norm(prof.E);
+  s += (w.A||0)*norm(prof.A);
+  s += (w.N||0)*norm(100-prof.N); // prefer low N when weight negative
+  return s;
+}
+
+// Build survey UI
+const surveyEl = document.getElementById('survey');
+function buildSurvey(){
+  document.getElementById('countLabel').textContent = ITEMS.length;
+  const wrap = document.createElement('div');
+  wrap.className = 'body grid';
+  ITEMS.forEach((q, idx)=>{
+    const qEl = document.createElement('div');
+    qEl.className = 'question';
+    qEl.innerHTML = `
+      <div class="qtext"><b>${idx+1}.</b> ${q.t}</div>
+      <div class="scale" role="group" aria-label="Likert scale">
+        ${[1,2,3,4,5].map(v=>`<button type="button" class="btn" data-q="${idx}" data-val="${v}">${v}</button>`).join('')}
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:6px">1=Strongly Disagree · 3=Neutral · 5=Strongly Agree</div>
+    `;
+    wrap.appendChild(qEl);
+  });
+  const tb = document.createElement('div');
+  tb.className = 'toolbar';
+  tb.innerHTML = `
+    <div>
+      <div class="pill">Answered: <span id="answered">0</span> / ${ITEMS.length}</div>
+      <div class="print-note">All items are required for scoring.</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn primary" id="submitBtn">See Results</button>
+    </div>
+  `;
+  surveyEl.appendChild(wrap);
+  surveyEl.appendChild(tb);
+  document.getElementById('pcnt').textContent = `0/${ITEMS.length}`;
+}
+
+let responses = new Array(ITEMS.length).fill(null);
+
+// Event delegation for scale buttons
+surveyEl.addEventListener('click', (e)=>{
+  const b = e.target.closest('button.btn');
+  if(!b) return;
+  const q = +b.dataset.q;
+  const val = +b.dataset.val;
+  if(Number.isNaN(q) || Number.isNaN(val)) return; // ignore toolbar clicks
+  const parent = b.parentElement;
+  [...parent.querySelectorAll('.btn')].forEach(x=>x.dataset.selected = 'false');
+  b.dataset.selected = 'true';
+  responses[q] = val;
+  updateProgress();
+});
+
+function updateProgress(){
+  const answered = responses.filter(v=>v!==null).length;
+  document.getElementById('answered').textContent = answered;
+  document.getElementById('pcnt').textContent = `${answered}/${ITEMS.length}`;
+  document.getElementById('pbar').style.width = `${Math.round((answered/ITEMS.length)*100)}%`;
+}
+
+function retake(){
+  responses = new Array(ITEMS.length).fill(null);
+  [...document.querySelectorAll('.scale')].forEach(s=>{
+    [...s.querySelectorAll('.btn')].forEach(b=>b.dataset.selected='false');
+  });
+  updateProgress();
+  document.getElementById('results').style.display='none';
+  document.querySelector('.survey').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+window.retake = retake; // ensure global for inline/handlers
+
+function mean(arr){return arr.reduce((a,b)=>a+b,0)/arr.length}
+function pct(x){return Math.round(Math.max(0,Math.min(100, (x-1)/4*100 )))}
+
+function score(){
+  if(responses.some(v=>v===null)){
+    alert('Please answer all items to see results.');
+    return;
+  }
+  const oceanVals = {O:[], C:[], E:[], A:[], N:[]};
+  const mb = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+
+  ITEMS.forEach((it, i)=>{
+    const raw = responses[i];
+    const val = it.reverse ? (6-raw) : raw;
+    oceanVals[it.label].push(val);
+    const centered = val - 3; // -2..+2
+    switch(it.mbti){
+      case 'E': mb.E += centered; mb.I -= centered; break;
+      case 'I': mb.I += centered; mb.E -= centered; break;
+      case 'S': mb.S += centered; mb.N -= centered; break;
+      case 'N': mb.N += centered; mb.S -= centered; break;
+      case 'T': mb.T += centered; mb.F -= centered; break;
+      case 'F': mb.F += centered; mb.T -= centered; break;
+      case 'J': mb.J += centered; mb.P -= centered; break;
+      case 'P': mb.P += centered; mb.J -= centered; break;
+    }
+  });
+
+  const O = pct(mean(oceanVals.O));
+  const C = pct(mean(oceanVals.C));
+  const Ex = pct(mean(oceanVals.E));
+  const A = pct(mean(oceanVals.A));
+  const N = pct(mean(oceanVals.N));
+
+  let EI = mb.E - mb.I + (Ex-50)/35;
+  let SN = mb.N - mb.S + (O-50)/30;
+  let TF = mb.T - mb.F + (50-A)/40 + (100-N)/80;
+  let JP = mb.J - mb.P + (C-50)/30;
+  const type = `${EI>=0?'E':'I'}${SN>=0?'N':'S'}${TF>=0?'T':'F'}${JP>=0?'J':'P'}`;
+
+  // MBTI meta & summaries
+  const TYPE_META = {
+    ISTJ:{nick:'The Organizer', tags:['Practical','Responsible','Detail‑Oriented']},
+    ISFJ:{nick:'The Defender', tags:['Caring','Reliable','Supportive']},
+    INFJ:{nick:'The Advocate', tags:['Insightful','Principled','Visionary']},
+    INTJ:{nick:'The Architect', tags:['Strategic','Independent','Analytical']},
+    ISTP:{nick:'The Virtuoso', tags:['Hands‑on','Calm','Resourceful']},
+    ISFP:{nick:'The Adventurer', tags:['Artistic','Gentle','Adaptable']},
+    INFP:{nick:'The Mediator', tags:['Idealistic','Empathic','Curious']},
+    INTP:{nick:'The Thinker', tags:['Logical','Inquisitive','Independent']},
+    ESTP:{nick:'The Dynamo', tags:['Energetic','Pragmatic','Bold']},
+    ESFP:{nick:'The Entertainer', tags:['Expressive','Fun‑loving','Social']},
+    ENFP:{nick:'The Campaigner', tags:['Imaginative','Enthusiastic','People‑centric']},
+    ENTP:{nick:'The Debater', tags:['Quick‑witted','Original','Challenging']},
+    ESTJ:{nick:'The Executive', tags:['Organized','Decisive','Efficient']},
+    ESFJ:{nick:'The Consul', tags:['Supportive','Community‑minded','Orderly']},
+    ENFJ:{nick:'The Protagonist', tags:['Inspiring','Empathic','Organizing']},
+    ENTJ:{nick:'The Commander', tags:['Vision‑driven','Decisive','Structured']}
+  };
+
+  const TYPE_SUMMARY = {
+    ISTJ:{
+      summary:"You're steady, organized, and dependable. You like clear steps and finishing what you start. In group projects you’re the person who keeps things on track and makes sure the final result is accurate. You usually prefer the proven way over risky experiments, but you can learn any system deeply and master it.",
+      likes:["Clear directions and due dates","Fair rules that apply to everyone","Hands‑on practice that leads to real results"],
+      strengths:["Planning ahead","Noticing details others miss","Following through—even when it’s boring","Being trustworthy"],
+      improve:["Trying new approaches when the old ones aren’t working","Balancing high standards with patience","Sharing feelings instead of only facts"]
+    },
+    ISFJ:{
+      summary:"You’re caring and reliable. You notice what people need and quietly make things better. You like routines that feel safe and you work best when expectations are clear. You remember small details and use them to support friends, family, and your team.",
+      likes:["Friendly, respectful environments","One‑on‑one help and tutoring","Traditions and routines that make life easier"],
+      strengths:["Listening and empathy","Remembering details about people","Consistency and dedication"],
+      improve:["Saying ‘no’ when your plate is full","Sharing your own needs sooner","Trying small changes even when they feel uncomfortable"]
+    },
+    INFJ:{
+      summary:"You’re thoughtful and purpose‑driven. You like understanding why people do what they do and connecting big ideas to real life. You prefer meaningful work and smaller groups where you can focus deeply.",
+      likes:["Purposeful projects","Time to think before speaking","Honest, supportive conversations"],
+      strengths:["Insight about people","Long‑term planning","Encouraging others"],
+      improve:["Starting before everything is perfect","Protecting your energy with boundaries","Speaking up earlier when something feels off"]
+    },
+    INTJ:{
+      summary:"You’re independent and strategic. You enjoy figuring out how complex systems work and how to make them better. You appreciate competence and straight answers, and you set high goals for yourself.",
+      likes:["Autonomy and clear goals","Efficient tools and routines","Teachers who value logic"],
+      strengths:["Big‑picture thinking","Analyzing cause and effect","Turning plans into results"],
+      improve:["Explaining your reasoning to bring others along","Switching tactics when facts change","Adding people‑impact to your decisions"]
+    },
+    ISTP:{
+      summary:"You’re calm under pressure and like learning by doing. You figure things out by taking them apart—whether that’s a device, a game strategy, or a tricky assignment. You prefer freedom over strict schedules.",
+      likes:["Hands‑on labs, shop, coding, or fixing things","Short instructions then time to explore","Real‑world challenges"],
+      strengths:["Troubleshooting","Staying cool in stress","Practical problem‑solving"],
+      improve:["Finishing routine tasks on time","Explaining your thinking to teammates","Planning further ahead"]
+    },
+    ISFP:{
+      summary:"You’re gentle, creative, and observant. You notice vibes and aesthetics and like to express yourself through art, fashion, music, or design. You value kindness and freedom to be yourself.",
+      likes:["Creative projects","Supportive, low‑drama spaces","Time to work independently"],
+      strengths:["Taste and style","Empathy","Adaptability"],
+      improve:["Speaking up for your needs","Handling constructive conflict","Deciding faster when needed"]
+    },
+    INFP:{
+      summary:"You’re imaginative and values‑driven. You care about fairness and want your work to matter. You’re great at original ideas, especially in writing and creative subjects.",
+      likes:["Meaningful topics","Freedom to explore ideas","Teachers who respect individuality"],
+      strengths:["Empathy and compassion","Creative thinking","Expressive writing"],
+      improve:["Breaking big dreams into steps","Accepting feedback without taking it personally","Choosing priorities and letting some options go"]
+    },
+    INTP:{
+      summary:"You’re curious and analytical. You enjoy puzzles, theories, and taking deep dives into topics you love. You prefer clear logic over guesswork and you don’t mind working alone.",
+      likes:["Challenging problems","Time to think without interruptions","Straightforward explanations"],
+      strengths:["Finding patterns","Explaining complex ideas","Learning quickly"],
+      improve:["Sharing ideas simply for non‑experts","Finishing less‑exciting tasks","Considering people factors, not just logic"]
+    },
+    ESTP:{
+      summary:"You’re energetic and action‑oriented. You like fast‑moving situations where quick decisions matter. You’re persuasive and often take the lead in group activities, sports, or sales‑style roles.",
+      likes:["Competition and hands‑on tasks","Visible results","Short, direct instructions"],
+      strengths:["Confidence","Adapting on the fly","Motivating others"],
+      improve:["Thinking long‑term","Documenting decisions","Balancing risk vs. reward"]
+    },
+    ESFP:{
+      summary:"You’re outgoing and people‑focused. You bring energy to teams and help others feel included. You prefer learning by doing and enjoy classes with movement, performance, or real‑life applications.",
+      likes:["Group projects","Variety and field work","Positive feedback"],
+      strengths:["Building relationships","Optimism","Practical creativity"],
+      improve:["Sticking to structure when needed","Budgeting time and money","Finishing repetitive assignments"]
+    },
+    ENFP:{
+      summary:"You’re imaginative and enthusiastic. You start conversations easily and see many possibilities. You love brainstorming and inspiring others around causes you care about.",
+      likes:["Autonomy and choice","Big‑picture discussions","Friendly classrooms"],
+      strengths:["Idea generation","Storytelling","Encouraging others"],
+      improve:["Finishing what you start","Saying no to protect focus","Building simple routines"]
+    },
+    ENTP:{
+      summary:"You’re quick‑witted and love debates. You question assumptions and enjoy reframing problems. You learn best when challenged with novel tasks.",
+      likes:["Open‑ended assignments","Freedom to question","Variety"],
+      strengths:["Brainstorming many angles","Challenging stale ideas","Influence"],
+      improve:["Respecting guardrails and deadlines","Listening past the counter‑argument","Following through on details"]
+    },
+    ESTJ:{
+      summary:"You’re organized and decisive. You like clear structure, high standards, and getting things done efficiently. You’re comfortable leading when needed.",
+      likes:["Schedules and rubrics","Roles and accountability","Measurable goals"],
+      strengths:["Leadership","Process design","Reliability"],
+      improve:["Flexing your style with different personalities","Exploring alternatives before deciding","Showing empathy during stressful moments"]
+    },
+    ESFJ:{
+      summary:"You’re friendly and team‑oriented. You notice group dynamics and help organize people and logistics so events run smoothly.",
+      likes:["Traditions and school spirit","Clear expectations","Working with people"],
+      strengths:["Service mindset","Organization","Follow‑through"],
+      improve:["Avoiding over‑commitment","Receiving critique without taking it personally","Trying small experiments"]
+    },
+    ENFJ:{
+      summary:"You’re encouraging and socially aware. You like bringing people together around a goal and helping classmates grow.",
+      likes:["Mentoring or leadership roles","Group learning","Shared mission"],
+      strengths:["Communication","Diplomacy","Motivating others"],
+      improve:["Protecting your own time","Fact‑checking optimism with data","Letting others own outcomes"]
+    },
+    ENTJ:{
+      summary:"You’re ambitious and strategic. You set bold goals and enjoy designing systems that work. You’re comfortable making decisions in uncertain situations.",
+      likes:["Challenging classes","Autonomy with accountability","Efficient tools"],
+      strengths:["Vision","Execution","Tough prioritization"],
+      improve:["Slowing down to get buy‑in","Active listening","Celebrating small wins along the way"]
+    }
+  };
+
+  // Smooth transform from balances to %
+  const toPct = (diff)=>{ const p = 50 + Math.round(40*Math.tanh(diff/6)); return Math.max(0, Math.min(100, p)); };
+  const EI_P = toPct(EI); const I_P = 100-EI_P;
+  const SN_P = toPct(SN); const S_P = 100-SN_P;
+  const TF_P = toPct(TF); const F_P = 100-TF_P;
+  const JP_P = toPct(JP); const P_P = 100-JP_P;
+
+  // Top Traits & Areas
+  const DESCRIPTORS = {
+    O:{high:['Curious','Imaginative','Open‑minded'], low:['Practical','Traditional','Grounded']},
+    C:{high:['Organized','Disciplined','Dependable'], low:['Flexible','Spontaneous','Improvisational']},
+    E:{high:['Outgoing','Expressive','Energetic'], low:['Reflective','Reserved','Focused']},
+    A:{high:['Cooperative','Empathic','Supportive'], low:['Frank','Competitive','Direct']},
+    N:{high:['Sensitive','Vigilant','Emotionally reactive'], low:['Calm under pressure','Even‑keeled','Resilient']}
+  };
+  const pairs = [
+    {k:'O',v:O},{k:'C',v:C},{k:'E',v:Ex},{k:'A',v:A},{k:'N',v:N}
+  ].map(x=>({...x,d:x.v-50,abs:Math.abs(x.v-50)})).sort((a,b)=>b.abs-a.abs);
+  const topTraits = pairs.slice(0,3).map(p=> (p.d>=0?DESCRIPTORS[p.k].high[0]:DESCRIPTORS[p.k].low[0]) );
+
+  const watch = [];
+  const push = (cond, txt)=>{ if(cond) watch.push(txt); };
+  push(C<35, 'Build light routines and checklists to support follow‑through.');
+  push(C>80, 'Leave buffer for flexibility; avoid over‑structuring.');
+  push(O<35, 'Schedule small experiments to explore new ideas.');
+  push(O>80, 'Close loops: limit new projects until key ones finish.');
+  push(Ex<35, 'Practice intentional networking and share wins visibly.');
+  push(Ex>80, 'Leave space for others; listen twice before jumping in.');
+  push(A<35, 'Practice diplomatic phrasing when giving critique.');
+  push(A>80, 'Set boundaries to avoid over‑committing.');
+  push(N>65, 'Use stress‑management routines (sleep, exercise, reframing).');
+  push(N<35, 'Check in with feelings; don’t dismiss early warning signs.');
+  const areas = watch.slice(0,4);
+
+  // Career matches
+  const profile = {O:O,C:C,E:Ex,A:A,N:N};
+  const ranked = CAREERS.map(c=>({c,score:scoreCareer(c,profile)})).sort((a,b)=>b.score-a.score).slice(0,25);
+
+  // Render
+  const r = document.getElementById('resultsBody');
+  r.innerHTML = '';
+
+  // 1) MBTI panel
+  const top = document.createElement('div');
+  const meta = TYPE_META[type] || {nick:'(estimate)', tags:[]};
+  top.className = 'section-box mbti-wrap';
+  top.innerHTML = `
+    <div class="mbti-title">
+      <div class="mbti-code">${type}</div>
+      <div class="mbti-nick">${meta.nick}</div>
+      <div class="mbti-tagline">${meta.tags.join(' • ')}</div>
+    </div>
+    <div class="mbti-matrix">
+      <div class="mbti-cell ${EI>=0?'strong':''}"><h4>Extravert <span>${EI_P}%</span></h4><p>Outgoing, sociable, energized by interaction.</p></div>
+      <div class="mbti-cell ${EI<0?'strong':''}"><h4>Introvert <span>${I_P}%</span></h4><p>Reflective, reserved, energized by solitude.</p></div>
+      <div class="mbti-cell ${SN<0?'strong':''}"><h4>Sensing <span>${S_P}%</span></h4><p>Present‑focused, practical, detail‑oriented.</p></div>
+      <div class="mbti-cell ${SN>=0?'strong':''}"><h4>Intuitive <span>${SN_P}%</span></h4><p>Pattern‑spotting, future‑focused, big‑picture.</p></div>
+      <div class="mbti-cell ${TF>=0?'strong':''}"><h4>Thinking <span>${TF_P}%</span></h4><p>Objective logic and principles lead decisions.</p></div>
+      <div class="mbti-cell ${TF<0?'strong':''}"><h4>Feeling <span>${F_P}%</span></h4><p>Values and impact on people guide choices.</p></div>
+      <div class="mbti-cell ${JP>=0?'strong':''}"><h4>Judging <span>${JP_P}%</span></h4><p>Organized, planned, prefers closure.</p></div>
+      <div class="mbti-cell ${JP<0?'strong':''}"><h4>Perceiving <span>${P_P}%</span></h4><p>Flexible, spontaneous, open‑ended.</p></div>
+    </div>
+  `;
+  r.appendChild(top);
+
+  // 2) Type Summary (expanded, HS-friendly)
+  const ts = TYPE_SUMMARY[type] || {summary:"Type estimate based on your pattern.", likes:[], strengths:[], improve:[]};
+  const sum = document.createElement('div');
+  sum.className = 'section-box';
+  sum.innerHTML = `
+    <div class="section-title">Type Summary</div>
+    <p class="muted" style="line-height:1.7">${ts.summary}</p>
+    <div class="two-col">
+      <div>
+        <div class="section-title" style="margin-top:8px">Likes</div>
+        <ul>${ts.likes.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div>
+        <div class="section-title" style="margin-top:8px">Strengths</div>
+        <ul>${ts.strengths.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="section-title">Areas to Improve</div>
+    <ul>${ts.improve.map(x=>`<li>${x}</li>`).join('')}</ul>
+  `;
+  r.appendChild(sum);
+
+  // 3) Compatibility block (moved above Career Matches and OCEAN)
+  const COMPAT = {
+    ISTJ:{most:['ESTJ','ESFJ','ISFJ','ISTP'], least:['ENFP','INFP']}, ISFJ:{most:['ESFJ','ESTJ','ISFP','ISTJ'], least:['ENTP','INTP']},
+    INFJ:{most:['ENFJ','INFP','ENFP','INTJ'], least:['ESTP','ISTP']}, INTJ:{most:['ENTJ','INTP','INFJ','ISTJ'], least:['ESFP','ENFP']},
+    ISTP:{most:['ESTP','ISTJ','INTP','ISFP'], least:['ENFJ','ESFJ']}, ISFP:{most:['ESFP','ISFJ','INFP','ISTP'], least:['ENTJ','ESTJ']},
+    INFP:{most:['ENFP','INFJ','INFP','ISFJ'], least:['ESTJ','ISTJ']}, INTP:{most:['ENTP','INTJ','ISTP','INFP'], least:['ESFJ','ENFJ']},
+    ESTP:{most:['ISTP','ESTJ','ESFP','ENTP'], least:['INFJ','INFP']}, ESFP:{most:['ISFP','ESTP','ENFP','ESFJ'], least:['INTJ','ISTJ']},
+    ENFP:{most:['INFP','ENFJ','ENTP','ESFJ'], least:['ISTJ','ESTJ']}, ENTP:{most:['INTP','ENFP','ENTJ','ESTP'], least:['ISFJ','INFJ']},
+    ESTJ:{most:['ISTJ','ESFJ','ESTP','ENTJ'], least:['INFP','ENFP']}, ESFJ:{most:['ISFJ','ESTJ','ESFP','ENFJ'], least:['INTP','ISTP']},
+    ENFJ:{most:['INFJ','ENFP','ESFJ','ENTP'], least:['ISTP','INTP']}, ENTJ:{most:['INTJ','ENTP','ESTJ','ENFJ'], least:['ISFP','INFP']}
+  };
+  const comp = COMPAT[type] || {most:[], least:[]};
+  const compat = document.createElement('div');
+  compat.className = 'section-box';
+  compat.innerHTML = `
+    <div class="section-title">Most Compatible Types</div>
+    <ul>${comp.most.map(t=>`<li><b>${t}</b> — tends to align well with your habits and goals.</li>`).join('')}</ul>
+    <div class="section-title">Least Compatible Types</div>
+    <ul>${comp.least.map(t=>`<li><b>${t}</b> — may need extra communication and patience.</li>`).join('')}</ul>
+  `;
+  r.appendChild(compat);
+
+  // 4) OCEAN Profile Results (formatted like snapshot)
+  const oceanBox = document.createElement('div');
+  oceanBox.className = 'bars page-break section-box';
+  const side = (l,r,lpct)=>`<div class="two-col" style="gap:12px;margin-top:8px">
+      <div class="mbti-cell ${lpct<=50?'strong':''}" style="text-align:left"><b>${l.title} ${100-lpct}%</b><p>${l.desc}</p></div>
+      <div class="mbti-cell ${lpct>50?'strong':''}" style="text-align:left"><b>${r.title} ${lpct}%</b><p>${r.desc}</p></div>
+    </div>`;
+  oceanBox.innerHTML = `
+    <div class="mbti-title" style="margin-bottom:6px">
+      <div class="mbti-code" style="font-size:28px">OCEAN PROFILE RESULTS</div>
+    </div>
+    <p class="muted">You present as curious and imaginative, flexible or structured as your scores indicate, social or reflective, cooperative, and more or less stress‑reactive. The boxes highlight your stronger side for each trait.</p>
+    <div class="section-title">Openness to Experience</div>
+    ${side({title:'Closed',desc:'Practical, routine‑oriented, prefers familiar methods.'},{title:'Open',desc:'Curious, imaginative, enjoys new ideas and experiences.'}, O)}
+    <div class="section-title">Conscientiousness</div>
+    ${side({title:'Spontaneous',desc:'Flexible, improvises, comfortable with changing plans.'},{title:'Conscientious',desc:'Organized, responsible, goal‑oriented.'}, C)}
+    <div class="section-title">Extraversion</div>
+    ${side({title:'Introvert',desc:'Reflective, recharges alone, prefers deep focus.'},{title:'Extravert',desc:'Outgoing, energized by groups, speaks up.'}, Ex)}
+    <div class="section-title">Agreeableness</div>
+    ${side({title:'Hostile',desc:'Blunt, competitive, prioritizes logic over harmony.'},{title:'Agreeable',desc:'Cooperative, empathic, aims for win‑win solutions.'}, A)}
+    <div class="section-title">Neuroticism</div>
+    ${side({title:'Stable',desc:'Calm under pressure, steady mood, resilient.'},{title:'Neurotic',desc:'Emotionally sensitive, worries easily, stress‑reactive.'}, N)}
+  `;
+  r.appendChild(oceanBox);
+
+  // 5) Trait Insights (Top traits + growth suggestions + snapshot legend)
+  const legend = document.createElement('div');
+  legend.className = 'section-box';
+  legend.innerHTML = `
+    <div class="section-title">Trait Insights</div>
+    <p><b>Who you are:</b> ${topTraits.join(', ')}. You like variety vs. routine depending on scores and enjoy discussion with room to explore.</p>
+    <p><b>What you're good at:</b> Use your strengths—${ts.strengths.slice(0,3).join(', ')}—to shape study habits and team roles.</p>
+    <p><b>What to grow:</b> ${areas.length?areas.join(' '):'Keep practicing balance across traits and ask for feedback periodically.'}</p>
+    <div class="section-title">Type Snapshot</div>
+    <div class="list two-col">
+      <div class="item">Extravert — Energized by interaction</div>
+      <div class="item">Introvert — Recharges in solitude</div>
+      <div class="item">Sensing — Facts, details, and what’s practical</div>
+      <div class="item">Intuitive — Patterns, ideas, and future possibilities</div>
+      <div class="item">Thinking — Uses logic and principles to decide</div>
+      <div class="item">Feeling — Considers people and values in decisions</div>
+      <div class="item">Judging — Prefers plans and clear closure</div>
+      <div class="item">Perceiving — Prefers flexibility and open options</div>
+    </div>
+    <p class="muted" style="margin-top:8px">MBTI® is a registered trademark; this output is a <b>Jungian preference estimate</b> derived from the items and OCEAN nudges.</p>
+  `;
+  r.appendChild(legend);
+
+  // 6) Career Matches (after compatibility)
+  const careers = document.createElement('div');
+  careers.className = 'page-break section-box';
+  careers.innerHTML = `
+    <div class="section-title">Career Matches (Top 25)</div>
+    <div class="list">${ranked.map(({c},i)=>
+      `<div class="item">
+        <div><b>${i+1}. ${c.title}</b> <span class="muted">— ${c.salary}</span></div>
+        <div>${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>`
+    ).join('')}</div>
+    <p class="muted" style="margin-top:8px">Matches and salary bands are heuristic/approximate and vary by location, level, and industry. Use as brainstorming prompts.</p>
+  `;
+  r.appendChild(careers);
+
+  // Show results
+  document.getElementById('results').style.display='block';
+  document.querySelector('.survey').style.display='none';
+  window.scrollTo({top:document.getElementById('results').offsetTop, behavior:'smooth'});
+}
+
+// Init UI & wiring
+buildSurvey();
+
+document.getElementById('submitBtn')?.addEventListener('click', score);
+
+document.getElementById('clearBtn')?.addEventListener('click', ()=> retake());
+
+document.getElementById('backToTop')?.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+document.getElementById('retakeBtn')?.addEventListener('click', ()=>retake());
+
+// Print (Save as PDF)
+(function(){
+  const btn = document.getElementById('printBtn');
+  if(!btn) return;
+  const trigger = ()=>window.print();
+  btn.addEventListener('click', trigger);
+  btn.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); trigger(); } });
+})();
+
+// =====================
+// Self‑tests (console)
+// =====================
+(function runSelfTests(){
+  try {
+    console.group('Self‑tests');
+    console.assert(Array.isArray(ITEMS) && ITEMS.length === 40, 'ITEMS should be 40');
+    console.assert(CAREERS.length >= 25, 'CAREERS has at least 25 entries');
+    console.assert(typeof window.retake === 'function', 'retake should be defined globally');
+    // Simulate progress update and retake reset
+    responses[0]=3; updateProgress();
+    const before = document.getElementById('answered').textContent;
+    retake();
+    const after = document.getElementById('answered').textContent;
+    console.assert(before !== after && after === '0', 'retake resets counts');
+    console.groupEnd();
+  } catch (e) {
+    console.error('Self‑tests error:', e);
+  }
+})();
+</script>
+</body>
+</html>
+
